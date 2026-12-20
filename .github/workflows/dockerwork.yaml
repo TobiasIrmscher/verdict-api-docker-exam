@@ -14,15 +14,12 @@ jobs:
       packages: write
 
     steps:
-      # Repository herunterladen
       - name: Checkout code
         uses: actions/checkout@v5
 
-      # .env-Datei vorbereiten
       - name: Prepare environment
         run: cp .env.example .env
 
-      # API-Key als Docker Secret bereitstellen
       - name: Create API key secret file
         env:
           VERDICT_API_KEY: ${{ secrets.VERDICT_API_KEY }}
@@ -36,17 +33,14 @@ jobs:
           chmod 400 verdict_api_key.txt
           sudo chown 1000:1000 verdict_api_key.txt
 
-      # API-Image bauen
       - name: Build image
         run: |
           docker compose -p verdict-api-docker-exam build api
 
-      # Integrationstests ausführen
       - name: Run tests
         run: |
           docker compose -p verdict-api-docker-exam --profile test run --rm test
 
-      # API-Logs bei Fehlern anzeigen
       - name: Show API logs
         if: always()
         run: |
@@ -63,7 +57,6 @@ jobs:
           docker inspect verdict-api-docker-exam-api-1 \
             --format='{{.State.ExitCode}} {{.State.Error}}' || true
 
-      # Image mit Trivy auf HIGH und CRITICAL Schwachstellen prüfen
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
@@ -73,7 +66,6 @@ jobs:
           output: trivy-report.txt
           exit-code: '0'
 
-      # Trivy-Bericht als GitHub Artifact speichern
       - name: Upload Trivy report
         if: always()
         uses: actions/upload-artifact@v4
@@ -82,7 +74,6 @@ jobs:
           path: trivy-report.txt
           if-no-files-found: ignore
 
-      # Bei GHCR anmelden
       - name: Authenticate to GHCR
         uses: docker/login-action@v4
         with:
@@ -90,7 +81,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Image taggen und veröffentlichen
       - name: Tag and publish image
         run: |
           IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/verdict-api:1.0.0"
@@ -98,7 +88,6 @@ jobs:
           docker tag verdict-api-docker-exam-api:latest "$IMAGE_NAME"
           docker push "$IMAGE_NAME"
 
-      # Docker-Container und Netzwerke aufräumen
       - name: Cleanup
         if: always()
         run: |
