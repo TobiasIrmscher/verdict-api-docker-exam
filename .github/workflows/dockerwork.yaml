@@ -93,9 +93,10 @@ jobs:
       # Image taggen und veröffentlichen
       - name: Tag and publish image
         run: |
-          docker tag verdict-api-docker-exam-api:latest ghcr.io/${{ github.repository_owner }}/verdict-api:1.0.0
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/verdict-api:1.0.0"
 
-          docker push ghcr.io/${{ github.repository_owner }}/verdict-api:1.0.0
+          docker tag verdict-api-docker-exam-api:latest "$IMAGE_NAME"
+          docker push "$IMAGE_NAME"
 
       # Docker-Container und Netzwerke aufräumen
       - name: Cleanup
