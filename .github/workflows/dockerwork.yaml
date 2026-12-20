@@ -15,7 +15,17 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Create API key secret file
+        env:
+          VERDICT_API_KEY: ${{ secrets.VERDICT_API_KEY }}
+        run: |
+          printf '%s' "$VERDICT_API_KEY" > verdict_api_key.txt
+          chmod 600 verdict_api_key.txt
 
       - name: Build image
         run: docker compose -p verdict-api-docker-exam build api
@@ -29,6 +39,7 @@ jobs:
           image-ref: verdict-api-docker-exam-api:latest
           severity: HIGH,CRITICAL
           format: table
+          output: trivy-report.txt
           exit-code: '0'
 
       - name: Authenticate to GHCR
