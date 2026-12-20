@@ -3,16 +3,14 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 
-# Cache des modèles : ne jamais le committer
+# Cache des modeles (ne doit jamais etre committe)
 .cache/
 
-# Secrets et configuration locale : ne jamais les committer
+# Secrets : le fichier reel ne doit jamais entrer dans Git
+verdict_api_key.txt
 .env
-secrets/*
-!secrets/README.md
-*.key
-*_api_key.txt
 
 # Divers
 .DS_Store
