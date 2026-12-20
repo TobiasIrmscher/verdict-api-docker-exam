@@ -37,6 +37,14 @@ jobs:
         run: docker compose -p verdict-api-docker-exam --profile test run --rm test
 
       - name: Show API logs
+        if: always()
+        run: |
+          echo "----- API LOGS -----"
+          docker compose -p verdict-api-docker-exam logs --no-color api
+          echo "----- QDRANT LOGS -----"
+          docker compose -p verdict-api-docker-exam logs --no-color qdrant
+
+      - name: Show API logs
         if: failure()
         run: |
           docker compose -p verdict-api-docker-exam logs api
