@@ -33,6 +33,7 @@ jobs:
           fi
 
           printf '%s' "$VERDICT_API_KEY" > verdict_api_key.txt
+          sudo chown 1000:1000 verdict_api_key.txt
           chmod 600 verdict_api_key.txt
 
       # API-Image bauen
